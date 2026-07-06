@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Konkordanz — Corpus Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">§</span>
+      <div>
+        <h1>Konkordanz</h1>
+        <p class="brand-sub">a corpus workbench</p>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2 class="panel-title">01 — Corpus</h2>
+      <select id="corpusSelect" class="field"></select>
+      <div class="row">
+        <input id="newCorpusName" class="field" type="text" placeholder="New corpus name" />
+        <button id="createCorpusBtn" class="btn btn-outline">Add</button>
+      </div>
+      <div id="corpusStats" class="stats-card"></div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">02 — Add text</h2>
+      <input id="docTitle" class="field" type="text" placeholder="Document title" />
+      <textarea id="docText" class="field field-textarea" placeholder="Paste raw text here…" rows="6"></textarea>
+      <button id="addDocBtn" class="btn btn-primary">Ingest into corpus</button>
+      <p id="ingestStatus" class="status-line"></p>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">03 — Query</h2>
+      <input id="queryWord" class="field" type="text" placeholder="node word, e.g. queer" />
+      <div class="row">
+        <label class="check"><input type="checkbox" id="byLemma" checked /> lemma</label>
+        <label class="field-inline">
+          span
+          <input id="windowSize" class="field field-small" type="number" min="1" max="12" value="5" />
+        </label>
+      </div>
+      <button id="runQueryBtn" class="btn btn-primary">Run</button>
+    </section>
+  </aside>
+
+  <main class="main">
+    <nav class="tabs">
+      <button class="tab active" data-tab="concordance">Concordance</button>
+      <button class="tab" data-tab="collocations">Collocations</button>
+      <button class="tab" data-tab="wordsketch">Word Sketch</button>
+      <button class="tab" data-tab="keywords">Keywords</button>
+      <button class="tab" data-tab="frequency">Frequency</button>
+    </nav>
+
+    <section id="tab-concordance" class="tab-panel active">
+      <header class="tab-header">
+        <h2>KWIC Concordance</h2>
+        <p class="tab-desc">Every occurrence of the node word, aligned on a fixed pivot column — the classic Key-Word-In-Context view.</p>
+      </header>
+      <div id="concordanceResults" class="kwic-list"></div>
+    </section>
+
+    <section id="tab-collocations" class="tab-panel">
+      <header class="tab-header">
+        <h2>Collocations</h2>
+        <p class="tab-desc">Ranked by <strong>logDice</strong> — the association measure Sketch Engine itself uses, alongside MI and T-score for cross-reference.</p>
+      </header>
+      <table class="data-table" id="collocationsTable">
+        <thead>
+          <tr><th>Collocate</th><th>Co-freq</th><th>Corpus freq</th><th>logDice</th><th>MI</th><th>T-score</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="tab-wordsketch" class="tab-panel">
+      <header class="tab-header">
+        <h2>Word Sketch</h2>
+        <p class="tab-desc">Collocates grouped by grammatical relation, derived from dependency parses — subjects, objects, modifiers.</p>
+      </header>
+      <div id="wordSketchResults" class="sketch-grid"></div>
+    </section>
+
+    <section id="tab-keywords" class="tab-panel">
+      <header class="tab-header">
+        <h2>Keywords</h2>
+        <p class="tab-desc">Words statistically over-represented versus general English usage, ranked by log-likelihood (G²).</p>
+      </header>
+      <table class="data-table" id="keywordsTable">
+        <thead>
+          <tr><th>Word</th><th>Corpus freq / million</th><th>Reference freq / million</th><th>log-likelihood</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="tab-frequency" class="tab-panel">
+      <header class="tab-header">
+        <h2>Frequency List</h2>
+        <p class="tab-desc">Raw lemma frequencies across the corpus.</p>
+      </header>
+      <div class="row">
+        <select id="posFilter" class="field field-small">
+          <option value="">all parts of speech</option>
+          <option value="NOUN">noun</option>
+          <option value="VERB">verb</option>
+          <option value="ADJ">adjective</option>
+          <option value="ADV">adverb</option>
+        </select>
+        <button id="refreshFreqBtn" class="btn btn-outline">Refresh</button>
+      </div>
+      <table class="data-table" id="frequencyTable">
+        <thead><tr><th>Lemma</th><th>POS</th><th>Frequency</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
